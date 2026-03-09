@@ -1,6 +1,5 @@
 package api.MovieTicketBooking.dto;
 
-import api.MovieTicketBooking.entity.Seats;
 import api.MovieTicketBooking.util.BookingStatus;
 import lombok.Builder;
 import lombok.Data;

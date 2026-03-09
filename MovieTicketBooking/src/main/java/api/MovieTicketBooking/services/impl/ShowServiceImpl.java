@@ -19,6 +19,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +41,7 @@ public class ShowServiceImpl implements ShowService {
         Show show=new Show();
         show.setMovie(movie);
         show.setTheater(theater);
+        show.setPrice(dto.getPrice());
         Show savedShow = showRepository.save(show);
         List<Seats> generatedSeats = generateSeats(savedShow, theater.getCapacity());
 
@@ -55,8 +59,41 @@ public class ShowServiceImpl implements ShowService {
                 .theaterId(savedShow.getTheater().getId())
                 .theaterName(savedShow.getTheater().getTheaterName())
                 .seats(seatDtos)
+                .price(savedShow.getPrice())
                 .build();
     }
+
+    @Override
+    public ShowResponseDto availableSeats(Long showId) {
+        Show savedShow =showRepository.findById(showId).orElseThrow(()->new RuntimeException("Show not found with id"));
+
+        List<SeatDto> showList=seatsRepository.findAll().stream()
+                .filter(seats->seats.getShow().getId().equals(showId) && seats.getStatus()==SeatStatus.AVAILABLE)
+                .map(seat-> SeatDto.builder()
+                        .seatNumber(seat.getSeatNumber())
+                        .status(seat.getStatus())
+                        .build())
+                .toList();
+
+        return ShowResponseDto.builder()
+                .showId(savedShow.getId())
+                .movieId(savedShow.getMovie().getId())
+                .movieTitle(savedShow.getMovie().getTitle())
+                .theaterId(savedShow.getTheater().getId())
+                .theaterName(savedShow.getTheater().getTheaterName())
+                .seats(showList)
+                .price(savedShow.getPrice())
+                .build();
+    }
+
+    @Override
+    public Map<SeatStatus, List<String>> categoriesWiseSeats(Long showId) {
+        return  seatsRepository.findAll().stream().filter(seats -> seats.getShow().getId().equals(showId))
+                .collect(Collectors.groupingBy(
+                        Seats::getStatus,
+                        Collectors.mapping(Seats::getSeatNumber,Collectors.toList())
+                ));
+    };
 
     private List<Seats> generateSeats(Show show, int capacity) {
         int cols = 10; // seats per row

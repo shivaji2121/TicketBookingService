@@ -1,9 +1,6 @@
 package api.MovieTicketBooking.controllers;
 
-import api.MovieTicketBooking.dto.BookingDto;
 import api.MovieTicketBooking.dto.TheaterDto;
-import api.MovieTicketBooking.entity.Theater;
-import api.MovieTicketBooking.services.BookingService;
 import api.MovieTicketBooking.services.TheaterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

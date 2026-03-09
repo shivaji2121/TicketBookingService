@@ -12,6 +12,7 @@ import api.MovieTicketBooking.util.BookingStatus;
 import api.MovieTicketBooking.util.SeatStatus;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BookingServiceImpl implements BookingService {
 
     private final SeatsRepository seatsRepository;
@@ -45,8 +47,7 @@ public class BookingServiceImpl implements BookingService {
         seats.forEach(seats1 -> seats1.setStatus(SeatStatus.BOOKED));
         seatsRepository.saveAll(seats);
 
-        BigDecimal pricePerSeat = new BigDecimal("200");
-        BigDecimal totalPrice = pricePerSeat.multiply(new BigDecimal(seats.size()));
+        BigDecimal totalPrice = show.getPrice().multiply(new BigDecimal(seats.size()));
 
         BookingsEntity bookings=new BookingsEntity();
         bookings.setUserId(bookingDto.getUserId());
@@ -68,5 +69,24 @@ public class BookingServiceImpl implements BookingService {
                 .createdAt(saved.getCreatedAt())
                 .updatedAt(saved.getUpdatedAt())
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public String cancelBooking(Long bookingId) {
+        BookingsEntity  bookingsEntity=bookingRepository.findById(bookingId).orElseThrow(()->new RuntimeException("Booking not found"));
+        List<Seats> seats=bookingsEntity.getSeats();
+        Long showId=bookingsEntity.getShow().getId();
+        for (Seats seats1:seats){
+            if(seats1.getShow().getId().equals(showId)){
+                seats1.setStatus(SeatStatus.AVAILABLE);
+                seatsRepository.save(seats1);
+            }
+        }
+
+        bookingsEntity.setBookingStatus(BookingStatus.CANCELLED);
+        bookingRepository.save(bookingsEntity);
+
+        return "booking cancelled successfully";
     }
 }
