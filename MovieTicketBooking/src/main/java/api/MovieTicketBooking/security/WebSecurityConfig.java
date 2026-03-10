@@ -30,6 +30,7 @@ public class WebSecurityConfig {
                         .requestMatchers("/movies/**").hasAnyRole("CUSTOMER", "MANAGER", "ADMIN")
                         .requestMatchers("/shows/**").hasAnyRole("CUSTOMER", "MANAGER", "ADMIN")
                         .requestMatchers("/theaters/**").hasAnyRole("CUSTOMER", "MANAGER", "ADMIN")
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->
